@@ -42,9 +42,6 @@ RUN mkdir -p /root/.config/opencode && \
 
 COPY bashrc /root/.bashrc
 
-RUN git config --global user.name "Diego Cortassa"
-RUN git config --global user.email "diego@cortassa.net"
-
 RUN curl -sS https://starship.rs/install.sh | sh -s -- -y > /dev/null
 COPY starship.toml /root/.config/starship.toml
 

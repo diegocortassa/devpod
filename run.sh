@@ -211,6 +211,10 @@ create_container() {
     -w "/$WORKSPACE_DIR"
   )
 
+  if [[ -f "$HOME/.gitconfig" ]]; then
+    container_options+=(-v "$HOME/.gitconfig:/root/.gitconfig:ro")
+  fi
+
   if ((WAYLAND)); then
     container_options+=(
       -v /dev/shm:/dev/shm
@@ -222,6 +226,7 @@ create_container() {
     )
     echo "⚠️ You selected Wayland support, in order for the display to work you must MANUALLY allow container access to the Wayland socket, run:"
     echo "chmod 666 $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+    echo "on the host machine."
   fi
 
   if ((INSECURE_MODE)); then
