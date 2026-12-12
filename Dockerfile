@@ -76,11 +76,12 @@ RUN curl -fsSL https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz | \
 ENV PATH="/root/.cargo/bin:${PATH}"
 RUN curl https://sh.rustup.rs -sSf | bash -s -- -y
 
-# Python uv
+# Python uv/ruff
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+RUN curl -LsSf https://astral.sh/ruff/install.sh | sh
 
 # Modify this and rebuild image to get the latest opencode
-RUN echo "2.3.0"
+RUN echo "2.5.1"
 RUN npm install -g @opencode/cli
 
-CMD ["/bin/bash"]
+CMD ["bash"]
