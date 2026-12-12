@@ -40,8 +40,15 @@ devpod
 
 ```bash
 Usage: run.sh [--persistent|-p] [--insecure] [--runtime-option ARG]... [--] [command [args...]]
+       run.sh ps
+       run.sh rm [name]
 
 Launch the development container for the current directory.
+
+Commands:
+  ps                List all devpod containers
+  rm [name]         Remove a devpod by workspace/container name, or the current
+                    directory's devpod when name is omitted
 
 Options:
   -p, --persistent  Keep the container after it exits

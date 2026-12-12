@@ -14,8 +14,15 @@ COMMAND=()
 usage() {
   cat <<'EOF'
 Usage: run.sh [--persistent|-p] [--insecure] [--runtime-option ARG]... [--] [command [args...]]
+       run.sh ps
+       run.sh rm [name]
 
 Launch the development container for the current directory.
+
+Commands:
+  ps                List all devpod containers
+  rm [name]         Remove a devpod by workspace/container name, or the current
+                    directory's devpod when name is omitted
 
 Options:
   -p, --persistent  Keep the container after it exits
@@ -109,17 +116,51 @@ select_container_runtime() {
 set_container_name() {
   local directory_name
 
-  WORKSPACE_DIR=$(basename -- "$PWD")
-  if [[ -z "$WORKSPACE_DIR" || "$WORKSPACE_DIR" == / ]]; then
-    WORKSPACE_DIR=workspace
+  if (($# > 0)); then
+    directory_name=${1#devpod-}
+  else
+    WORKSPACE_DIR=$(basename -- "$PWD")
+    if [[ -z "$WORKSPACE_DIR" || "$WORKSPACE_DIR" == / ]]; then
+      WORKSPACE_DIR=workspace
+    fi
+    directory_name=$WORKSPACE_DIR
   fi
 
-  directory_name=$(printf '%s' "$WORKSPACE_DIR" | LC_ALL=C sed 's/[^a-zA-Z0-9_.-]/-/g; s/^[^a-zA-Z0-9]*//')
-  CONTAINER_NAME="devpod-${directory_name:-agent}"
+  directory_name=$(printf '%s' "$directory_name" | LC_ALL=C sed 's/[^a-zA-Z0-9_.-]/-/g; s/^[^a-zA-Z0-9]*//')
+  if [[ -z "$directory_name" ]]; then
+    if (($# > 0)); then
+      printf 'Error: invalid devpod name.\n' >&2
+      return 2
+    fi
+    directory_name=agent
+  fi
+  CONTAINER_NAME="devpod-$directory_name"
 }
 
 container_exists() {
   "$CONTAINER_RUNTIME" inspect "$CONTAINER_NAME" >/dev/null 2>&1
+}
+
+list_devpods() {
+  local containers
+  containers=$("$CONTAINER_RUNTIME" ps -a --format '{{.Names}}\t{{.Status}}\t{{.Image}}')
+  printf 'NAME\tSTATUS\tIMAGE\n'
+  awk -F '\t' '$1 ~ /^devpod-/ { print }' <<<"$containers"
+}
+
+remove_devpod() {
+  if (($# > 1)); then
+    printf 'Error: rm accepts at most one devpod name.\n' >&2
+    return 2
+  fi
+
+  set_container_name "$@"
+  if ! container_exists; then
+    printf 'Error: devpod container %s does not exist.\n' "$CONTAINER_NAME" >&2
+    return 1
+  fi
+
+  "$CONTAINER_RUNTIME" rm -f "$CONTAINER_NAME"
 }
 
 enter_existing_container() {
@@ -198,6 +239,28 @@ create_container() {
 }
 
 main() {
+  case "${1:-}" in
+    ps)
+      if (($# != 1)); then
+        printf 'Error: ps does not accept arguments.\n' >&2
+        return 2
+      fi
+      select_container_runtime
+      list_devpods
+      return
+      ;;
+    rm)
+      shift
+      select_container_runtime
+      remove_devpod "$@"
+      return
+      ;;
+    --help|-h)
+      usage
+      return
+      ;;
+  esac
+
   parse_options "$@"
   select_container_runtime
   set_container_name
