@@ -36,21 +36,25 @@ cd /path/to/your/project
 devpod
 ```
 
-With no command specified, the container starts Bash. To run a command instead:
+## Usage
 
 ```bash
-devpod opencode
-devpod npm test
+Usage: run.sh [--persistent|-p] [--insecure] [--runtime-option ARG]... [--] [command [args...]]
+
+Launch the development container for the current directory.
+
+Options:
+  -p, --persistent  Keep the container after it exits
+  --insecure        Enable privileged container options
+  --wayland         Enable Wayland support
+  --runtime-option ARG
+                    Pass one argument to podman/docker run (repeatable)
+  -h, --help        Show this help message
+  --                Stop processing launcher options
+
+With no command a shell is started. Commands and arguments are passed to the
+container.
 ```
-
-Launcher options go before the command. Use `--` to end option parsing explicitly:
-
-```bash
-devpod --persistent -- opencode
-devpod --insecure -- opencode
-```
-
-Unknown launcher options are rejected. Arguments after the command are passed through to it.
 
 To pass custom options to `podman run` or `docker run`, repeat `--runtime-option` for each argument:
 
@@ -61,13 +65,7 @@ devpod --runtime-option --env --runtime-option 'MY_VAR=hello world' -- opencode
 
 Each value is passed as a single argument, without shell expansion or splitting. These arguments are appended after the launcher's built-in container options and before the image name. They also work with the Docker fallback and apply only when creating a new container, not when entering or restarting an existing one.
 
-## Container Modes
-
-| Mode | Invocation | Behavior |
-| --- | --- | --- |
-| Temporary (default) | `devpod` | Removes the container when it exits. The workspace and OpenCode directories mounted from the host remain. |
-| Persistent | `devpod --persistent` or `devpod -p` | Keeps the container after it exits so it can be started again. |
-| Insecure | `devpod --insecure` | Enables privileged mode and additional container capabilities/security options. Use only when required. |
+## Container
 
 The container name is `devpod-<directory-name>`, derived from the current directory. If that container is already running, the launcher enters it and runs the requested command. If a persistent container exists but is stopped, the launcher starts it attached; in that case, it does not run a new command argument.
 
@@ -88,5 +86,3 @@ The launcher mounts the current directory at `/<folder-name>` and starts the com
 - `~/.local/share/opencode`
 - `~/.cache/opencode`
 - `~/.config/opencode`
-
-It also configures X11, graphics and audio device mounts, and the host timezone. The corresponding host paths must be available for container startup.
