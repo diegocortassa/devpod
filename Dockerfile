@@ -31,8 +31,7 @@ RUN apt-get update && apt-get install -y \
     vim \
     wget \
     zip \
-    zstd \
-    && rm -rf /var/lib/apt/lists/*
+    zstd
 
 RUN mkdir -p /root/.config/opencode && \
     mkdir -p /root/.local/share/opencode && \
@@ -58,8 +57,7 @@ RUN mkdir -p /etc/apt/keyrings && \
     > /etc/apt/sources.list.d/nodesource.list
 RUN apt-get update && apt-get install -y nodejs && \
     node --version && \
-    npm --version && \
-    rm -rf /var/lib/apt/lists/*
+    npm --version
 ENV NPM_CONFIG_PREFIX=/root/.npm-global
 ENV PATH=/root/.npm-global/bin:$PATH
 RUN mkdir -p /root/.npm-global
