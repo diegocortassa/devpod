@@ -81,5 +81,11 @@ RUN curl -LsSf https://astral.sh/ruff/install.sh | sh
 # Modify this and rebuild image to get the latest opencode
 RUN echo "2.5.1"
 RUN npm install -g @opencode/cli
+RUN curl -L -o /tmp/pkg.deb "https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-linux-amd64.deb" && \
+    apt-get install -y /tmp/pkg.deb && \
+    apt-get install -y libasound2t64 libegl1 libegl-mesa0 libgl1-mesa-dri libglx-mesa0 && \
+    rm -rf /var/lib/apt/lists/* && rm -f /tmp/pkg.deb
+ENV EDITOR=vim
+ENV VISUAL=vim
 
 CMD ["bash"]
