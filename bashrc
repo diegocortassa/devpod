@@ -1,6 +1,7 @@
 alias ll='ls -lah --color'
 alias la='ls -A'
 alias l='ls -CF'
+alias ai.opencode='ai.opencode --no-sandbox --ozone-platform=wayland --enable-features=WaylandWindowDecorations'
 
 # Prompt
 parse_git_branch() {
