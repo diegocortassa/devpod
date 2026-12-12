@@ -6,26 +6,31 @@ DevPod builds and launches a Linux development container with OpenCode, Node.js,
 
 - Linux with Bash
 - Podman or Docker
-- X11 and the host device paths `/dev/dri` and `/dev/snd` for the graphics and audio mounts configured by the launcher
 
 The scripts prefer Podman when it is installed; otherwise they use Docker.
 
 ## Install
 
-Keep this repository at a stable path, then build the container image:
+Install DevPod, build the container image, and add the `devpod` alias to `~/.bashrc`:
 
 ```bash
-cd /path/to/DevPod
-bash build.sh
+curl -fsSL https://raw.githubusercontent.com/diegocortassa/devpod/main/install.sh | bash
 ```
 
-For convenient use, add an alias to `~/.bashrc`, replacing the path with the location of this repository:
+The installer stores the repository in `~/.local/share/devpod`. Reload your shell:
  
 ```bash
-alias devpod='bash /path/to/DevPod/run.sh'
+source ~/.bashrc
 ```
 
-Reload your shell with `source ~/.bashrc`. You can then run `devpod` from any project directory. To rebuild the image after changing the Dockerfile, run `bash /path/to/DevPod/build.sh`.
+If `~/.bashrc` already defines a `devpod` alias, the installer leaves it unchanged.
+
+You can then run `devpod` from any project directory. To rebuild the image after changing the Dockerfile, run:
+
+```bash
+cd ~/.local/share/devpod
+bash build.sh
+```
 
 ## Start a Workspace
 
@@ -88,8 +93,9 @@ New containers receive these environment variables:
 
 ## Host Data and Devices
 
-The launcher mounts the current directory at `/<folder-name>` and starts the command in that directory. For example, a host folder named `my-project` is available at `/my-project`. It also mounts these host directories for OpenCode data:
+The launcher mounts the current directory at `/<folder-name>` and starts the command in that directory. For example, a host folder named `my-project` is available at `/my-project`. It also mounts these host directories for OpenCode data and your .gitconfig :
 
 - `~/.local/share/opencode`
 - `~/.cache/opencode`
 - `~/.config/opencode`
+- `~/.gitconfig`
