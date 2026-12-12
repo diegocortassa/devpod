@@ -64,10 +64,10 @@ RUN mkdir -p /root/.npm-global
 
 # Go
 ENV GO_VERSION=1.27.3
-ENV GO_HOME=/root/.local/bin/go
+ENV GO_HOME=/root/.local/share/go
 ENV PATH=$GO_HOME/bin:$PATH
 RUN curl -fsSL https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz | \
-    tar -C /root/.local/bin -xzf -
+    tar -C /root/.local/share -xzf -
 
 # Rust
 #RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
