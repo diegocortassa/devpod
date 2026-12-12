@@ -157,8 +157,7 @@ create_container() {
   local container_options=(
     --name "$CONTAINER_NAME"
     --hostname "$CONTAINER_NAME"
-    #--network host
-    -v /etc/timezone:/etc/timezone:ro
+    --network=host
     -v /etc/localtime:/etc/localtime:ro
     --env "DISPLAY=${DISPLAY:-}"
     --env "DEVPOD_PERSISTENCE=$PERSISTENCE_MODE"
